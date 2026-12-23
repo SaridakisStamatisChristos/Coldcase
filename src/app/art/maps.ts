@@ -29,6 +29,10 @@ export const SPOTS: Record<Setting['id'], readonly Spot[]> = {
     at(300, 330, 300, 230), at(620, 330, 310, 230), at(70, 330, 212, 150), at(70, 660, 212, 150), at(70, 495, 212, 150),
     at(300, 150, 300, 165), at(300, 576, 300, 105), at(620, 745, 146, 145), at(620, 576, 310, 150), at(300, 696, 300, 160),
   ],
+  circus: [
+    at(320, 262, 360, 250), at(60, 418, 206, 160), at(738, 430, 210, 144), at(48, 664, 220, 146), at(300, 580, 206, 156),
+    at(540, 580, 164, 162), at(742, 646, 206, 164), at(300, 802, 226, 138), at(56, 176, 210, 196), at(566, 806, 210, 134),
+  ],
 };
 /** Where the `i`th of `n` people stands inside a place, and how big they are. */
 export function standing(spot: Spot, i: number, n: number): { x: number; y: number } {
@@ -327,7 +331,130 @@ function theatre(c: Ctx, s: Setting): void {
   for (const [x, y] of [[26, 960], [500, 966], [972, 960]] as const) lampPost(c, x, y);
 }
 
-const MAPS: Record<Setting['id'], (c: Ctx, s: Setting) => void> = { village, train, island, theatre };
+/** A striped tent with a scalloped edge. */
+function tent(c: Ctx, spot: Spot, a: string, b: string, peak: number, stripes: number): void {
+  const { x, y, w, h } = spot;
+  const eave = y + h * peak;
+  const wall = (i: number): number => x + 12 + ((w - 24) * i) / stripes;
+  sheet(c, a, box(c, x + 12, eave - 4, w - 24, y + h - eave + 4, 2), 10);
+  flat(c, b, () => { for (let i = 1; i < stripes; i += 2) c.rect(wall(i), eave - 4, (w - 24) / stripes, y + h - eave + 4); });
+  const top = x + w / 2;
+  sheet(c, a, () => { c.moveTo(x - 8, eave); c.quadraticCurveTo(top - w * 0.12, y + (eave - y) * 0.62, top, y); c.quadraticCurveTo(top + w * 0.12, y + (eave - y) * 0.62, x + w + 8, eave); c.closePath(); }, 9);
+  c.save();
+  c.beginPath();
+  c.moveTo(x - 8, eave); c.quadraticCurveTo(top - w * 0.12, y + (eave - y) * 0.62, top, y); c.quadraticCurveTo(top + w * 0.12, y + (eave - y) * 0.62, x + w + 8, eave); c.closePath();
+  c.clip();
+  flat(c, b, () => { for (let i = 1; i < stripes; i += 2) poly(c, top, y, x - 8 + ((w + 16) * i) / stripes, eave, x - 8 + ((w + 16) * (i + 1)) / stripes, eave)(); });
+  c.restore();
+  const n = stripes;
+  sheet(c, '#e2b13c', () => { c.moveTo(x - 8, eave - 3); for (let i = 0; i < n; i++) { const [p, q] = [x - 8 + ((w + 16) * i) / n, x - 8 + ((w + 16) * (i + 1)) / n]; c.lineTo(p, eave + 2); c.quadraticCurveTo((p + q) / 2, eave + 20, q, eave + 2); } c.lineTo(x + w + 8, eave - 3); c.closePath(); }, 3);
+  // The way in, lit from inside.
+  const door = Math.min(74, w * 0.3);
+  flat(c, '#ffd789', () => { c.moveTo(top - door / 2, y + h); c.quadraticCurveTo(top - door * 0.1, eave + 34, top, eave + 24); c.quadraticCurveTo(top + door * 0.1, eave + 34, top + door / 2, y + h); });
+  glow(c, top, y + h - 34, w * 0.6, '#ffbf5e', 0.55);
+  pen(c, '#e8dcc0', 4, line(c, top, y, top, y - 30));
+  sheet(c, '#c8372d', poly(c, top + 1, y - 30, top + 36, y - 20, top + 1, y - 9), 3);
+}
+function wagon(c: Ctx, spot: Spot, paint: string, trim: string): void {
+  const { x, y, w, h } = spot;
+  sheet(c, paint, box(c, x + 6, y + 34, w - 12, h - 62, 6), 10);
+  sheet(c, dark(paint, 0.35), () => { c.moveTo(x - 6, y + 40); c.quadraticCurveTo(x + w / 2, y - 26, x + w + 6, y + 40); c.closePath(); }, 7);
+  sheet(c, trim, () => { box(c, x, y + 34, w, 9, 3)(); box(c, x, y + h - 36, w, 9, 3)(); }, 3);
+  for (const d of [0.2, 0.5, 0.8]) lit(c, x + w * d - 15, y + 56, 30, 30, [12, 12, 2, 2]);
+  for (const d of [0.2, 0.8]) {
+    sheet(c, trim, disc(c, x + w * d, y + h - 16, 24), 5);
+    flat(c, dark(paint, 0.5), disc(c, x + w * d, y + h - 16, 17));
+    pen(c, trim, 4, () => { for (let i = 0; i < 4; i++) { const t = (i * Math.PI) / 4; line(c, x + w * d - 19 * Math.cos(t), y + h - 16 - 19 * Math.sin(t), x + w * d + 19 * Math.cos(t), y + h - 16 + 19 * Math.sin(t))(); } });
+  }
+}
+/** A sagging string of coloured bulbs. */
+function bulbs(c: Ctx, x0: number, y0: number, x1: number, y1: number, sag: number): void {
+  const at_ = (t: number): [number, number] => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)];
+  pen(c, 'rgba(20,16,40,0.8)', 2.4, () => { for (let i = 0; i <= 20; i++) c.lineTo(...at_(i / 20)); });
+  const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / 34);
+  for (let i = 1; i < n; i++) {
+    const [x, y] = at_(i / n);
+    const colour = ['#ffd76a', '#ff8a6a', '#8fd0ff', '#b6f0a0'][i % 4]!;
+    glow(c, x, y + 6, 26, colour, 0.75);
+    flat(c, colour, disc(c, x, y + 6, 4.6));
+  }
+}
+
+function circus(c: Ctx, s: Setting): void {
+  sky(c, '#1a1440', '#c0686a', 100);
+  moon(c, 226, 96, 32);
+  // The big wheel, a long way off.
+  const [wx, wy, wr] = [838, 232, 150];
+  sheet(c, '#3a2a5c', () => { poly(c, wx - 12, wy, wx + 12, wy, wx + 92, 470, wx + 74, 470)(); poly(c, wx - 12, wy, wx + 12, wy, wx - 74, 470, wx - 92, 470)(); }, 5);
+  pen(c, '#57407e', 9, disc(c, wx, wy, wr));
+  pen(c, '#57407e', 4, () => { disc(c, wx, wy, wr - 26)(); for (let i = 0; i < 6; i++) { const t = (i * Math.PI) / 6 + 0.13; line(c, wx - wr * Math.cos(t), wy - wr * Math.sin(t), wx + wr * Math.cos(t), wy + wr * Math.sin(t))(); } });
+  for (let i = 0; i < 12; i++) {
+    const t = (i * Math.PI) / 6 + 0.13;
+    const [x, y] = [wx + wr * Math.cos(t), wy + wr * Math.sin(t)];
+    sheet(c, ['#c8483c', '#e2b13c', '#4aa3b5'][i % 3]!, () => { c.moveTo(x - 15, y + 5); c.lineTo(x + 15, y + 5); c.quadraticCurveTo(x + 12, y + 27, x, y + 27); c.quadraticCurveTo(x - 12, y + 27, x - 15, y + 5); }, 3);
+    glow(c, x, y, 24, '#ffe2a0', 0.8);
+    flat(c, '#fff0c8', disc(c, x, y, 3.6));
+  }
+  hill(c, '#4a2f5e', 392, [-34, 20, -40, 26, -24]);
+  hill(c, '#5b3a52', 470, [-14, 12, -16, 12, -10]);
+  hill(c, '#6b4650', 640, [-12, 10, -12, 8, -10]);
+  hill(c, '#5a3d4a', 850, [-10, 8, -10, 10, -8]);
+  // Sawdust paths.
+  sheet(c, '#a07a56', () => { c.moveTo(440, 520); c.bezierCurveTo(470, 620, 520, 700, 512, 1020); c.lineTo(588, 1020); c.bezierCurveTo(566, 700, 548, 620, 560, 520); c.closePath(); }, 2);
+  pen(c, '#a07a56', 26, () => { c.moveTo(160, 596); c.bezierCurveTo(300, 540, 700, 560, 850, 594); c.moveTo(150, 832); c.bezierCurveTo(300, 770, 700, 770, 850, 832); });
+  const q = SPOTS.circus as [Spot, Spot, Spot, Spot, Spot, Spot, Spot, Spot, Spot, Spot];
+  const w = (i: number): string => light(s.places[i]!.wall, 0.12);
+  const cream = '#f1e4c6';
+  // Carousel.
+  const k = q[8];
+  sheet(c, '#8a4a5c', disc(c, k.x + k.w / 2, k.y + k.h - 10, k.w / 2 + 6, 20), 7);
+  flat(c, '#ffd789', box(c, k.x + 16, k.y + 74, k.w - 32, k.h - 88, 0));
+  glow(c, k.x + k.w / 2, k.y + 120, 150, '#ffbf5e', 0.6);
+  for (const [dx, dy, colour] of [[44, 8, '#f4eee2'], [104, 18, '#d98a8a'], [164, 6, '#8fb8d8']] as const) {
+    pen(c, '#c99a3c', 4, line(c, k.x + dx, k.y + 74, k.x + dx, k.y + k.h - 14));
+    sheet(c, colour, () => { const [x, y] = [k.x + dx, k.y + 126 + dy]; c.ellipse(x, y, 20, 10, 0, 0, Math.PI * 2); c.moveTo(x + 10, y); c.lineTo(x + 18, y - 24); c.lineTo(x + 32, y - 18); c.lineTo(x + 22, y + 2); c.closePath(); for (const d of [-14, 10]) c.rect(x + d, y + 6, 5, 18); }, 3);
+  }
+  sheet(c, w(8), poly(c, k.x - 6, k.y + 78, k.x + k.w / 2, k.y, k.x + k.w + 6, k.y + 78), 8);
+  flat(c, cream, () => { for (let i = 1; i < 8; i += 2) poly(c, k.x + k.w / 2, k.y, k.x - 6 + ((k.w + 12) * i) / 8, k.y + 78, k.x - 6 + ((k.w + 12) * (i + 1)) / 8, k.y + 78)(); });
+  sheet(c, '#e2b13c', box(c, k.x - 8, k.y + 74, k.w + 16, 14, 4), 4);
+  // Tents and wagons, back to front.
+  tent(c, q[0], '#c8443c', cream, 0.52, 13);
+  tent(c, q[1], w(1), cream, 0.46, 9);
+  wagon(c, q[2], w(2), '#e2b13c');
+  tent(c, q[4], w(4), '#d9cf9a', 0.42, 9);
+  tent(c, q[5], '#4d4aa0', '#8f7cc8', 0.48, 7);
+  for (const [dx, dy] of [[36, 104], [128, 100], [30, 140], [134, 142]] as const)
+    flat(c, '#ffe2a0', () => { for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 - Math.PI / 2; const r = i % 2 ? 4 : 9; c.lineTo(q[5].x + dx + r * Math.cos(a), q[5].y + dy + r * Math.sin(a)); } });
+  // Hall of mirrors.
+  const m = q[6];
+  sheet(c, w(6), box(c, m.x + 4, m.y + 42, m.w - 8, m.h - 42, 4), 10);
+  sheet(c, '#e2b13c', () => { c.moveTo(m.x - 6, m.y + 48); c.quadraticCurveTo(m.x + m.w / 2, m.y - 40, m.x + m.w + 6, m.y + 48); c.closePath(); }, 6);
+  sheet(c, '#c8443c', disc(c, m.x + m.w / 2, m.y + 26, 13), 3);
+  for (let i = 0; i < 4; i++) { const x = m.x + 34 + i * 46; sheet(c, '#e2b13c', disc(c, x, m.y + 100, 19, 38), 4); flat(c, i % 2 ? '#a9cfe0' : '#cfe4ee', disc(c, x, m.y + 100, 14, 32)); pen(c, 'rgba(255,255,255,0.85)', 3, line(c, x - 6, m.y + 90, x + 4, m.y + 74)); }
+  glow(c, m.x + m.w / 2, m.y + 100, 130, '#cfe8ff', 0.4);
+  wagon(c, q[3], w(3), '#e2b13c');
+  // Shooting gallery.
+  const g = q[7];
+  sheet(c, w(7), box(c, g.x + 6, g.y + 30, g.w - 12, g.h - 30, 3), 10);
+  flat(c, '#ffd789', box(c, g.x + 18, g.y + 48, g.w - 36, 52, 2));
+  glow(c, g.x + g.w / 2, g.y + 74, 150, '#ffbf5e', 0.5);
+  for (let i = 0; i < 4; i++) { const x = g.x + 46 + i * 45; for (const [r, colour] of [[18, '#f4eee2'], [12, '#c8372d'], [5, '#f4eee2']] as const) flat(c, colour, disc(c, x, g.y + 74, r)); }
+  for (let i = 0; i < 9; i++) sheet(c, i % 2 ? cream : '#c8443c', box(c, g.x - 2 + i * 25.6, g.y + 16, 25.6, 30, [0, 0, 12, 12]), 2);
+  sheet(c, '#7a4a2e', box(c, g.x, g.y + 100, g.w, 12, 3), 4);
+  // Generator wagon.
+  const e = q[9];
+  wagon(c, e, w(9), '#b9bcc4');
+  sheet(c, '#3a3352', box(c, e.x + e.w - 52, e.y - 30, 22, 62, 3), 5);
+  flat(c, 'rgba(230,220,240,0.32)', () => { disc(c, e.x + e.w - 36, e.y - 50, 18)(); disc(c, e.x + e.w - 14, e.y - 74, 24)(); disc(c, e.x + e.w + 22, e.y - 94, 28)(); });
+  bulbs(c, 500, 236, 162, 160, 34);
+  bulbs(c, 500, 236, 838, 416, 40);
+  bulbs(c, 162, 396, 402, 566, 34);
+  bulbs(c, 622, 566, 842, 640, 26);
+  bulbs(c, 270, 700, 402, 610, 16);
+  for (const [x, y] of [[286, 640], [700, 780], [284, 962], [800, 966]] as const) lampPost(c, x, y);
+}
+
+const MAPS: Record<Setting['id'], (c: Ctx, s: Setting) => void> = { village, train, island, theatre, circus };
 
 export function paintMap(c: Ctx, setting: Setting, size: number): void {
   c.save();
@@ -339,8 +466,8 @@ export function paintMap(c: Ctx, setting: Setting, size: number): void {
   c.restore();
 }
 
-export type Weather = 'rain' | 'snow' | 'mist' | 'dust';
-export const WEATHER: Record<Setting['id'], Weather> = { village: 'rain', train: 'snow', island: 'mist', theatre: 'dust' };
+export type Weather = 'rain' | 'snow' | 'mist' | 'dust' | 'sparks';
+export const WEATHER: Record<Setting['id'], Weather> = { village: 'rain', train: 'snow', island: 'mist', theatre: 'dust', circus: 'sparks' };
 
 /** Moving weather, drawn fresh over a finished picture. `t` is in seconds. */
 export function paintWeather(c: Ctx, kind: Weather, size: number, t: number): void {
@@ -356,6 +483,8 @@ export function paintWeather(c: Ctx, kind: Weather, size: number, t: number): vo
     flat(c, 'rgba(255,255,255,0.85)', () => { for (let i = 0; i < 120; i++) { const v = 42 + r() * 60; const p = r() * 6; const y = ((r() * 1040 + t * v) % 1040) - 20; disc(c, (r() * 1040 + Math.sin(t * 0.8 + p) * 18 - 20 + 1040) % 1040, y, 1.6 + r() * 2.6)(); } });
   } else if (kind === 'mist') {
     for (let i = 0; i < 6; i++) { const x = ((r() * 1500 + t * (8 + r() * 12)) % 1600) - 300; const y = 520 + r() * 440; const g = c.createRadialGradient(x, y, 0, x, y, 220); g.addColorStop(0, 'rgba(205,215,245,0.17)'); g.addColorStop(1, 'rgba(205,215,245,0)'); c.fillStyle = g; c.fillRect(x - 220, y - 220, 440, 440); }
+  } else if (kind === 'sparks') {
+    for (let i = 0; i < 46; i++) { const p = r() * 7; const y = 1000 - ((r() * 1000 + t * (14 + r() * 22)) % 1000); const a = 0.25 + 0.55 * Math.abs(Math.sin(t * 1.3 + p)); flat(c, `rgba(255,206,120,${a.toFixed(2)})`, disc(c, r() * 1000 + Math.sin(t * 0.7 + p) * 22, y, 1.3 + r() * 1.6)); }
   } else {
     flat(c, 'rgba(255,232,180,0.6)', () => { for (let i = 0; i < 60; i++) { const p = r() * 7; disc(c, 300 + r() * 620 + Math.sin(t * 0.3 + p) * 20, 330 + ((r() * 230 + t * (4 + r() * 6)) % 230), 1 + r() * 1.4)(); } });
   }

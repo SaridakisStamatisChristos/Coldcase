@@ -84,10 +84,10 @@ export class Game {
     if (caught && clue.fact.kind !== 'item' && (person === c.truth.killer || c.forgetful.includes(person))) {
       this.progress.confronted[person] = 'dodged';
       this.save();
-      return { text: dodgeLine(p), found: [] };
+      return { text: dodgeLine(p, this.against(person).indexOf(clue)), found: [] };
     }
     if (clue.fact.kind === 'item') return { text: lostLine(p), found: [] };
-    return { text: denyLine(p), found: [] };
+    return { text: denyLine(p, this.against(person).indexOf(clue)), found: [] };
   }
 
   /** Known times and places for one person, as the timeline shows them. */

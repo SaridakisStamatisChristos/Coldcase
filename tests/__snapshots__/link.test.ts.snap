@@ -1,65 +1,81 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`circus / quiet heron 412 is still the same case 1`] = `
+{
+  "hash": "51b51b9589ee15a0",
+  "killer": "Konrad",
+  "title": "The Last Evening at the Circus Fortuna",
+}
+`;
+
+exports[`circus / σταμάτης is still the same case 1`] = `
+{
+  "hash": "c1b58f17be110a8d",
+  "killer": "Piers",
+  "title": "The Last Evening at the Circus Fortuna",
+}
+`;
+
 exports[`island / quiet heron 412 is still the same case 1`] = `
 {
-  "hash": "0ea6d5e46e10ade0",
-  "killer": "Nestor",
-  "title": "The Bronze Bust Affair",
+  "hash": "31cc158ce80bb843",
+  "killer": "Marguerite",
+  "title": "The Filleting Knife Affair",
 }
 `;
 
 exports[`island / σταμάτης is still the same case 1`] = `
 {
-  "hash": "56d26b5cd5360592",
-  "killer": "Alistair",
-  "title": "What the Bronze Bust Knew",
+  "hash": "f417a5b9210dce8c",
+  "killer": "Vera",
+  "title": "The Boat Hook Affair",
 }
 `;
 
 exports[`theatre / quiet heron 412 is still the same case 1`] = `
 {
-  "hash": "13560ca96afc7cf2",
-  "killer": "Ivor",
-  "title": "The Silk Scarf Affair",
+  "hash": "471849b9b9913d1d",
+  "killer": "Felix",
+  "title": "The Long Hatpin Affair",
 }
 `;
 
 exports[`theatre / σταμάτης is still the same case 1`] = `
 {
-  "hash": "b20bdc5ade8ff206",
-  "killer": "Magnus",
+  "hash": "864b92f284924810",
+  "killer": "Emil",
   "title": "Four Hours at the Meridian Theatre",
 }
 `;
 
 exports[`train / quiet heron 412 is still the same case 1`] = `
 {
-  "hash": "92f2143c0aed2952",
-  "killer": "Magnus",
-  "title": "Death on the Northern Mail",
+  "hash": "30cec46e2b785d0e",
+  "killer": "Eleni",
+  "title": "What the Carving Knife Knew",
 }
 `;
 
 exports[`train / σταμάτης is still the same case 1`] = `
 {
-  "hash": "b50a47c7d15950c4",
-  "killer": "Silas",
-  "title": "The Signal Cord",
+  "hash": "5a428777b0432e5c",
+  "killer": "Konrad",
+  "title": "What the Carving Knife Knew",
 }
 `;
 
 exports[`village / quiet heron 412 is still the same case 1`] = `
 {
-  "hash": "f8a461017555252d",
-  "killer": "Desmond",
-  "title": "Four Hours in Saltmarsh",
+  "hash": "9757ccb1c80453a8",
+  "killer": "Tilda",
+  "title": "What the Bell Cord Knew",
 }
 `;
 
 exports[`village / σταμάτης is still the same case 1`] = `
 {
-  "hash": "82fbf7bb0a0a0d8f",
-  "killer": "Hester",
-  "title": "What the Bread Knife Knew",
+  "hash": "ca78a9ca974616b5",
+  "killer": "Petra",
+  "title": "The Bread Knife",
 }
 `;

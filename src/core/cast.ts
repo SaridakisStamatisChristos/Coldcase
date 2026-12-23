@@ -6,15 +6,18 @@ import type { Setting } from './settings';
 const WOMEN = [
   'Ada', 'Beatrix', 'Clara', 'Dorothea', 'Edith', 'Flora', 'Greta', 'Hester', 'Ida', 'Josephine',
   'Katarina', 'Lena', 'Marguerite', 'Nora', 'Olive', 'Petra', 'Rosalind', 'Sybil', 'Thea', 'Vera',
+  'Winifred', 'Agnes', 'Cecily', 'Eleni', 'Imogen', 'Magda', 'Pearl', 'Ruth', 'Tilda', 'Yvette',
 ];
 const MEN = [
   'Alistair', 'Bruno', 'Conrad', 'Desmond', 'Emil', 'Felix', 'Gideon', 'Hugo', 'Ivor', 'Jasper',
   'Konrad', 'Leopold', 'Magnus', 'Nestor', 'Oscar', 'Piers', 'Rupert', 'Silas', 'Tobias', 'Viktor',
+  'Anton', 'Barnaby', 'Cedric', 'Edgar', 'Fergus', 'Lucian', 'Matteo', 'Stavros', 'Theodore', 'Walter',
 ];
 const ITEMS = [
   'silver pipe', 'pocket comb', 'monogrammed handkerchief', 'jade brooch', 'hip flask',
   'spectacle case', 'ivory fan', 'cigarette tin', 'leather glove', 'pocket diary',
-  'enamel pillbox', 'tortoiseshell pen',
+  'enamel pillbox', 'tortoiseshell pen', 'brass whistle', 'lucky coin', 'tin soldier',
+  'velvet ribbon', 'magnifying glass', 'snuff box', 'opal ring', 'pressed flower',
 ];
 
 export function shuffle<T>(rng: Rng, items: readonly T[]): T[] {
@@ -31,7 +34,7 @@ export function castPeople(rng: Rng, setting: Setting): { people: Person[]; bond
   const men = shuffle(rng, MEN);
   const surnames = shuffle(rng, setting.surnames);
   const items = shuffle(rng, ITEMS);
-  const voices = shuffle(rng, [...VOICES, ...VOICES]);
+  const voices = shuffle(rng, [...VOICES, ...shuffle(rng, VOICES).slice(0, 4)]);
   const people = setting.roles.map((role, id): Person => {
     const female = rng.chance(50);
     const height = female ? 153 + rng.int(25) : 164 + rng.int(28);

@@ -355,7 +355,7 @@ canvas {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
   width: 100%;
-  max-width: 44rem;
+  max-width: 54rem;
 }
 
 .setting {
@@ -1198,7 +1198,7 @@ legend {
     border-radius: 0.5rem;
   }
   .settings {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .poster {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);

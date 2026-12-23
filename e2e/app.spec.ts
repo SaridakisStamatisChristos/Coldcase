@@ -23,7 +23,7 @@ const start = async (page: Page, code: string): Promise<void> => {
 
 test('a whole case can be solved by hand, using only what is on screen', async ({ page }) => {
   test.setTimeout(240_000);
-  await start(page, '1.village.quiet-heron-412');
+  await start(page, '2.village.quiet-heron-412');
   // Search every place.
   for (let i = 0; i < 10; i++) {
     await page.locator('.spot').nth(i).click();
@@ -48,7 +48,7 @@ test('a whole case can be solved by hand, using only what is on screen', async (
   }
   // Follow the hints from there.
   let place = '';
-  let weapon = '';
+  const weapons: string[] = [];
   for (let i = 0; i < 20; i++) {
     await page.locator('#menu').click();
     await page.getByRole('button', { name: 'Give me a hint' }).click();
@@ -66,8 +66,9 @@ test('a whole case can be solved by hand, using only what is on screen', async (
     const where = /^(?:Drag marks|Where the body lay)(?: (.+))$/.exec(text)?.[1];
     if (where && (text.startsWith('Drag') || place === '')) place = where;
     const what = /^The (bread knife|altar candlestick|forge hammer|mooring rope|scalpel|bell cord)/.exec(text)?.[1];
-    if (what) weapon = what;
+    if (what) weapons.push(what);
   }
+  expect(weapons.length).toBeGreaterThan(0);
   await tab(page, 'People').click();
   const left = page.locator('.person:not(.out):not(.dead) b');
   await expect(left).toHaveCount(1);
@@ -77,21 +78,27 @@ test('a whole case can be solved by hand, using only what is on screen', async (
   const accuse = page.getByRole('button', { name: 'Make the accusation' });
   await expect(accuse).toBeDisabled();
   await sheet(page).locator('.chips .choice', { hasText: place }).click();
-  await sheet(page).locator('.chips .choice', { hasText: weapon }).click();
+  await sheet(page).locator('.chips .choice', { hasText: weapons[0]! }).click();
   // One wrong name first.
   await sheet(page).locator('.faces .out .choice').first().click();
   await accuse.click();
   await expect(sheet(page).getByRole('status')).toContainText('walks free');
   await sheet(page).locator('.faces .choice', { hasText: first }).click();
   await accuse.click();
+  // A second weapon may have been left lying about to fool us.
+  if (weapons[1] && (await sheet(page).evaluate((d) => (d as HTMLDialogElement).open))) {
+    await expect(sheet(page).getByRole('status')).toContainText('the weapon');
+    await sheet(page).locator('.chips .choice', { hasText: weapons[1] }).click();
+    await accuse.click();
+  }
   await expect(page.getByRole('heading', { name: 'Case closed' })).toBeVisible();
-  await expect(page.locator('.score')).toContainText('1 wrong accusation');
+  await expect(page.locator('.score')).toContainText('wrong accusation');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Case closed' })).toBeVisible();
 });
 
 test('progress is kept, and each link has its own', async ({ page }) => {
-  await start(page, '1.train.kept');
+  await start(page, '2.train.kept');
   await tab(page, 'People').click();
   await page.locator('.person:not(.dead)').first().click();
   await page.getByRole('button', { name: 'Where were you?' }).click();
@@ -99,15 +106,15 @@ test('progress is kept, and each link has its own', async ({ page }) => {
   await page.reload();
   await expect(tab(page, 'Clues')).toContainText('1');
   await page.goto('about:blank');
-  await page.goto('/#1.train.other');
+  await page.goto('/#2.train.other');
   await expect(page.getByRole('button', { name: 'Open the case' })).toBeVisible();
   await page.goto('about:blank');
-  await page.goto('/#1.train.kept');
+  await page.goto('/#2.train.kept');
   await expect(tab(page, 'Clues')).toContainText('1');
 });
 
 test('the timeline fills in and explains itself', async ({ page }) => {
-  await start(page, '1.island.hours');
+  await start(page, '2.island.hours');
   await tab(page, 'Timeline').click();
   await expect(page.locator('.run')).toHaveCount(0);
   await tab(page, 'People').click();
@@ -120,7 +127,7 @@ test('the timeline fills in and explains itself', async ({ page }) => {
 });
 
 test('cards can be pinned, dragged and tied', async ({ page }) => {
-  await start(page, '1.theatre.string');
+  await start(page, '2.theatre.string');
   await tab(page, 'Board').click();
   await page.getByRole('button', { name: 'Pin everyone' }).click();
   await expect(page.locator('.card')).toHaveCount(12);
@@ -145,9 +152,9 @@ test('cards can be pinned, dragged and tied', async ({ page }) => {
 });
 
 test('every setting opens every room without a complaint', async ({ page }) => {
-  for (const setting of ['village', 'train', 'island', 'theatre']) {
+  for (const setting of ['village', 'train', 'island', 'theatre', 'circus']) {
     await page.goto('about:blank');
-    await start(page, `1.${setting}.tour`);
+    await start(page, `2.${setting}.tour`);
     for (let i = 0; i < 10; i++) {
       await page.locator('.spot').nth(i).click();
       await expect(page.locator('.hot').first()).toBeVisible();
@@ -162,20 +169,20 @@ test('every setting opens every room without a complaint', async ({ page }) => {
 });
 
 test('bad links lead to today’s case and say why', async ({ page }) => {
-  for (const [hash, text] of [['1.village', 'incomplete'], ['8.village.x', 'different version'], ['1.moon.<img src=x onerror=alert(1)>', 'incomplete']] as const) {
+  for (const [hash, text] of [['2.village', 'incomplete'], ['1.village.x', 'different version'], ['2.moon.<img src=x onerror=alert(1)>', 'incomplete']] as const) {
     await page.goto('about:blank');
     await page.goto(`/#${hash}`);
     await expect(page.locator('#notice')).toContainText(text);
     await expect(page.locator('.meta')).toContainText('Today’s case');
   }
-  await page.locator('#code').fill('https://example.org/coldcase/#1.theatre.velvet-key-9');
+  await page.locator('#code').fill('https://example.org/coldcase/#2.theatre.velvet-key-9');
   await page.getByRole('button', { name: 'Open', exact: true }).click();
   await expect(page.locator('.meta')).toContainText('The Meridian');
-  expect(new URL(page.url()).hash).toBe('#1.theatre.velvet-key-9');
+  expect(new URL(page.url()).hash).toBe('#2.theatre.velvet-key-9');
 });
 
 test('giving up shows the replay, which plays and scrubs', async ({ page }) => {
-  await start(page, '1.island.replay');
+  await start(page, '2.island.replay');
   await page.locator('#menu').click();
   await page.getByRole('button', { name: 'Give up' }).click();
   await page.getByRole('button', { name: 'Show me what happened' }).click();
@@ -192,7 +199,7 @@ test('giving up shows the replay, which plays and scrubs', async ({ page }) => {
 test('saves the replay as a video', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones use the share sheet');
   test.setTimeout(420_000);
-  await start(page, '1.village.film');
+  await start(page, '2.village.film');
   await page.locator('#menu').click();
   await page.getByRole('button', { name: 'Give up' }).click();
   await page.getByRole('button', { name: 'Show me what happened' }).click();
@@ -208,7 +215,7 @@ test('saves the replay as a video', async ({ page, isMobile }) => {
 });
 
 test('fits the screen, with targets big enough to tap', async ({ page }) => {
-  await start(page, '1.village.fits');
+  await start(page, '2.village.fits');
   for (const name of ['Places', 'People', 'Clues', 'Timeline', 'Board']) {
     await tab(page, name).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
@@ -219,7 +226,7 @@ test('fits the screen, with targets big enough to tap', async ({ page }) => {
 
 test('everything works from the keyboard', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop only');
-  await start(page, '1.theatre.keys');
+  await start(page, '2.theatre.keys');
   await page.locator('.spot').first().focus();
   await page.keyboard.press('Enter');
   await page.locator('.hot').first().focus();

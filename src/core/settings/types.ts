@@ -3,7 +3,8 @@ export type PropName =
   | 'bar' | 'piano' | 'altar' | 'pew' | 'bench' | 'crates' | 'barrels' | 'trunk' | 'armchair'
   | 'clock' | 'mirror' | 'wardrobe' | 'coats' | 'rail' | 'boiler' | 'gears' | 'anvil' | 'slots'
   | 'board' | 'globe' | 'boat' | 'nets' | 'lamp' | 'plant' | 'ladder' | 'ropes' | 'sandbags'
-  | 'spotlight' | 'curtain' | 'seats' | 'billiard' | 'sink' | 'painting' | 'safe' | 'lens' | 'sofa';
+  | 'spotlight' | 'curtain' | 'seats' | 'billiard' | 'sink' | 'painting' | 'safe' | 'lens' | 'sofa'
+  | 'trapeze' | 'stand' | 'hoop' | 'drum' | 'cage' | 'crystal' | 'target' | 'horse';
 
 export interface PlaceSpec {
   name: string;
@@ -24,7 +25,7 @@ export interface PlaceSpec {
 export type Wound = 'blade' | 'blunt' | 'cord';
 export type WeaponIcon =
   | 'knife' | 'candlestick' | 'hammer' | 'rope' | 'bottle' | 'wrench'
-  | 'opener' | 'statue' | 'scarf' | 'cue' | 'wire' | 'hook' | 'lamp';
+  | 'opener' | 'statue' | 'scarf' | 'cue' | 'wire' | 'hook' | 'lamp' | 'ball' | 'whip';
 export interface WeaponSpec {
   name: string;
   /** Index of the place it is kept in. */
@@ -41,7 +42,7 @@ export interface RoleSpec {
 }
 
 export interface Setting {
-  id: 'village' | 'train' | 'island' | 'theatre';
+  id: 'village' | 'train' | 'island' | 'theatre' | 'circus';
   name: string;
   /** "in Saltmarsh" */
   where: string;

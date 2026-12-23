@@ -84,6 +84,24 @@ const ICONS: Record<ClueIcon, (c: Ctx) => void> = {
     sheet(c, BRASS, () => { box(c, -24, 32, 48, 12, 5)(); disc(c, 0, 18, 17, 15)(); }, 4);
     sheet(c, '#ffe2a0', () => { c.moveTo(-14, 4); c.bezierCurveTo(-26, -24, -10, -30, -9, -46); c.lineTo(9, -46); c.bezierCurveTo(10, -30, 26, -24, 14, 4); c.closePath(); }, 3);
   },
+  ball(c) {
+    sheet(c, BRASS, box(c, -24, 26, 48, 17, 6), 4);
+    sheet(c, '#bcd6f2', disc(c, 0, -4, 35), 5);
+    flat(c, 'rgba(255,255,255,0.8)', disc(c, -12, -18, 9, 6));
+    pen(c, 'rgba(110,120,200,0.7)', 3, () => { c.moveTo(-22, 6); c.bezierCurveTo(-6, -14, 6, 18, 24, -2); });
+  },
+  whip(c) {
+    pen(c, '#5a3420', 7, () => { c.moveTo(-10, 18); c.bezierCurveTo(-46, -20, 0, -52, 24, -28); c.bezierCurveTo(44, -4, 10, 14, 6, -8); c.bezierCurveTo(4, -22, 28, -10, 44, 14); });
+    c.save(); c.translate(-18, 28); c.rotate(0.75); sheet(c, RED, box(c, -24, -6, 42, 13, 6), 4); c.restore();
+  },
+  wallet(c) {
+    c.rotate(-0.1);
+    sheet(c, '#7a4a2e', box(c, -40, -26, 80, 54, 7), 5);
+    sheet(c, '#935d3a', box(c, -40, -4, 80, 32, 7), 3);
+    pen(c, alpha('#ffffff', 0.35), 2, () => { c.setLineDash([5, 5]); box(c, -34, 1, 68, 21, 4)(); });
+    c.setLineDash([]);
+    sheet(c, BRASS, disc(c, 28, 11, 7), 2);
+  },
   body(c) {
     pen(c, '#fffaf0', 5, () => {
       c.arc(-32, -10, 12, 0.5, TAU + 0.1);

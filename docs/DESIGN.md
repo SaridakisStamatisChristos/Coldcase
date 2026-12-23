@@ -12,15 +12,21 @@
 
 1. One person did it, alone.
 2. The killer may lie about anything.
-3. Everyone else tells the truth about other people. About themselves, some lie to hide a secret and some forget.
-4. An alibi from family or a lover proves nothing.
+3. Everyone else tells the truth about other people. About themselves, some lie to hide a secret, some forget, and one may confess to protect a loved one.
+4. An alibi from family or a lover proves nothing. Nor does a coat without a face, or a voice on the telephone.
 5. Things can be planted. Bodies, footprints made after the blow and written records cannot lie.
 
 The solver tests each suspect by supposing they did it. Then everyone else is innocent, so what the others say about them holds. If that leaves no moment to take the weapon and later be at the scene, or if the traces do not fit, that suspect is cleared. The reasons it finds are shown to the player at the end.
 
 ## Complications
 
-Someone hides a secret, a love affair or the fact that they found the body and ran. The body may have been moved, a watch set wrong, evidence planted, the weapon hidden among another person's things, a coat borrowed, or a false alibi given for love. Sometimes the killer got the wrong person.
+Someone hides a secret, a love affair or the fact that they found the body and ran. The body may have been moved, a watch set wrong, evidence planted, the weapon hidden among another person's things, a coat borrowed, or a false alibi given for love. The killer may telephone in the victim's voice, forge a letter, leave the wrong weapon by the body or stage a robbery. An innocent person may confess. Sometimes the killer got the wrong person.
+
+There are 15 complications. Each trick leaves a way to see through it: the coroner knows what kind of weapon it was and when death came, and the killer really does visit every place where something was planted.
+
+## How many cases
+
+A name is turned into a 128-bit number, so for practical purposes there is no limit. Version 1 used 32 bits, which allowed about 1.4 billion cases. The "new case" buttons draw from 51.2 million codes.
 
 ## Layout
 
@@ -28,7 +34,7 @@ Someone hides a secret, a love affair or the fact that they found the body and r
 - `src/app` is the game. `src/app/art` draws everything in code. There are no image or sound files.
 - The replay is a pure function of time, so live playback, scrubbing and the video always agree.
 
-If the generator, the solver or any wording changes, raise `LINK_VERSION`, because old links would open different cases. `tests/link.test.ts` guards this.
+If the generator, the solver or any wording changes, raise `LINK_VERSION`, because old links would open different cases. `tests/link.test.ts` guards this. Version 2 (23 December 2026) added the circus, five complications, two voices and the larger seed.
 
 ## Measured on 23 December 2026
 
@@ -36,11 +42,11 @@ Two-core Linux container, Node 22, Chrome.
 
 | Check | Result |
 |---|---|
-| Sweep: 2500 seeds in each of 4 settings | 10,000 cases, 0 with more or fewer than one possible killer |
-| Slowest case to make in that sweep | 65 ms |
-| Second solver, written separately as a brute-force search | agrees on every suspect in 480 cases |
-| Robot detective following the hints, never told the answer | names the killer in all 240 cases |
-| Unit tests | 30 passed |
+| Sweep: 2000 seeds in each of 5 settings | 10,000 cases, 0 with more or fewer than one possible killer |
+| Slowest case to make in that sweep | 33 ms |
+| Second solver, written separately as a brute-force search | agrees on every suspect in 700 cases |
+| Robot detective following the hints, never told the answer | names the killer in all 300 cases |
+| Unit tests | 35 passed |
 | Browser tests, desktop and phone sizes | 18 passed, 2 desktop-only skipped on phone |
 | Size of the game | about 55 kB of script, compressed; the video writer loads only when used |
 
@@ -54,4 +60,4 @@ Two-core Linux container, Node 22, Chrome.
 
 - **Whether it is fun, and how hard it is.** Only tests have played it. The difficulty number counts complications; it is not based on real players.
 - Safari, Firefox and real phones. Everything above ran in Chrome only.
-- Phrases repeat across cases, since each voice has a fixed set of lines.
+- Phrases repeat across cases, since each voice has a fixed set of lines. There are 280 spoken lines in all, up from 84 in version 1.

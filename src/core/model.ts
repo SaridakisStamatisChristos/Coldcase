@@ -15,7 +15,7 @@ export const span = (from: number, to: number): string => `${clock(from)} to ${c
 export const HAIR = ['black', 'brown', 'red', 'fair', 'grey'] as const;
 export type Hair = (typeof HAIR)[number];
 
-export const VOICES = ['gruff', 'chatty', 'formal', 'nervous', 'wry', 'dreamy'] as const;
+export const VOICES = ['gruff', 'chatty', 'formal', 'nervous', 'wry', 'dreamy', 'proud', 'folksy'] as const;
 export type Voice = (typeof VOICES)[number];
 
 export interface Look {
@@ -86,6 +86,8 @@ export type Fact =
   | { kind: 'claim'; who: number; stays: Stay[]; truth: boolean }
   | { kind: 'item'; who: number; place: number }
   | { kind: 'watch'; slot: number }
+  | { kind: 'voice'; slot: number; by: number }
+  | { kind: 'decoy'; weapon: number }
   | { kind: 'coat'; who: number; slot: number; place: number; by: number }
   | { kind: 'motive'; who: number }
   | { kind: 'bond'; bond: number }
@@ -93,7 +95,7 @@ export type Fact =
 
 export type ClueIcon =
   | WeaponIcon | 'body' | 'coroner' | 'footprint' | 'hair' | 'ledger' | 'letter' | 'watch' | 'item'
-  | 'empty' | 'drag' | 'coat' | 'speech' | 'heart' | 'photo';
+  | 'empty' | 'drag' | 'coat' | 'speech' | 'heart' | 'photo' | 'wallet';
 
 export interface Clue {
   id: string;
@@ -105,12 +107,13 @@ export interface Clue {
   text: string;
   icon: ClueIcon;
   fact: Fact;
-  /** Set by the killer to mislead. Only shown after the case is closed. */
+  /** Meant to mislead, by the killer or by someone who loves them. Shown only after the case is closed. */
   staged?: string;
 }
 
 export const TWISTS = [
   'secret', 'affair', 'fled', 'moved', 'framed', 'clock', 'lover', 'coat', 'target', 'hidden',
+  'voice', 'forged', 'decoy', 'martyr', 'robbery',
 ] as const;
 export type Twist = (typeof TWISTS)[number];
 

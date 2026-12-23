@@ -11,4 +11,4 @@ const SECOND = (
 ).split(' ');
 
 export const randomSeed = (random: (n: number) => number): string =>
-  `${FIRST[random(FIRST.length)]} ${SECOND[random(SECOND.length)]} ${random(1000)}`;
+  `${FIRST[random(FIRST.length)]} ${SECOND[random(SECOND.length)]} ${random(10_000)}`;

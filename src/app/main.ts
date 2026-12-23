@@ -285,8 +285,8 @@ function rulesSheet(): void {
     h('ul', {},
       h('li', {}, 'One person did it, alone.'),
       h('li', {}, 'The killer may lie about anything.'),
-      h('li', {}, 'Everyone else tells the truth about other people. About where they were themselves, some lie to hide a private secret, and some just forget.'),
-      h('li', {}, 'An alibi from family or a lover proves nothing.'),
+      h('li', {}, 'Everyone else tells the truth about other people. About where they were themselves, some lie to hide a private secret, some just forget, and one may even confess to protect a loved one.'),
+      h('li', {}, 'An alibi from family or a lover proves nothing. Nor does a coat without a face, or a voice on the telephone.'),
       h('li', {}, 'Things can be planted. The body, footprints made after the blow, and written records cannot lie.')),
     h('h3', {}, 'How to go about it'),
     h('ol', {},
@@ -448,7 +448,7 @@ function roomView(): HTMLElement {
         const clue = clues.find((x) => x.at.kind === 'room' && x.at.anchor === anchor);
         const known = clue && game.knows(clue);
         const what = anchor < 0 ? 'floor' : place.props[anchor]![0];
-        const label = known ? clue.title : `Look at the ${({ round: 'round table', jars: 'shelf of jars', slots: 'pigeonholes', rail: 'costume rail', board: 'blackboard', bar: 'counter', coats: 'coat stand' } as Record<string, string>)[what] ?? what}`;
+        const label = known ? clue.title : `Look at the ${({ round: 'round table', jars: 'shelf of jars', slots: 'pigeonholes', rail: 'costume rail', board: 'blackboard', bar: 'counter', coats: 'coat stand', stand: 'animal stand', hoop: 'burning hoop', crystal: 'crystal ball', horse: 'wooden horse' } as Record<string, string>)[what] ?? what}`;
         return h('button', {
           type: 'button', 'aria-label': label, class: `hot${clue && !known ? ' glint' : ''}`,
           style: `left:${pct(s.x)};top:${pct(s.y)}`,

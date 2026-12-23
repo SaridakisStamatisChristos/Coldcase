@@ -27,27 +27,27 @@ export interface Rng {
   weighted<T>(items: readonly (readonly [T, number])[]): T;
 }
 
-function hashString(text: string): () => number {
-  let h = 1779033703 ^ text.length;
+/** Four independent-looking words from a string (cyrb128), so names rarely collide. */
+function hashString(text: string): [number, number, number, number] {
+  let [a, b, c, d] = [1779033703, 3144134277, 1013904242, 2773480762];
   for (let i = 0; i < text.length; i++) {
-    h = Math.imul(h ^ text.charCodeAt(i), 3432918353);
-    h = (h << 13) | (h >>> 19);
+    const k = text.charCodeAt(i);
+    a = b ^ Math.imul(a ^ k, 597399067);
+    b = c ^ Math.imul(b ^ k, 2869860233);
+    c = d ^ Math.imul(c ^ k, 951274213);
+    d = a ^ Math.imul(d ^ k, 2716044179);
   }
-  return () => {
-    h = Math.imul(h ^ (h >>> 16), 2246822507);
-    h = Math.imul(h ^ (h >>> 13), 3266489909);
-    h ^= h >>> 16;
-    return h >>> 0;
-  };
+  a = Math.imul(c ^ (a >>> 18), 597399067);
+  b = Math.imul(d ^ (b >>> 22), 2869860233);
+  c = Math.imul(a ^ (c >>> 17), 951274213);
+  d = Math.imul(b ^ (d >>> 19), 2716044179);
+  a ^= b ^ c ^ d;
+  return [a, b ^ a, c ^ a, d ^ a];
 }
 
 /** sfc32, keyed by a string. Separate streams keep subsystems independent. */
 export function createRng(seed: string, stream: string): Rng {
-  const next = hashString(`${stream}\u0000${seed}`);
-  let a = next() | 0;
-  let b = next() | 0;
-  let c = next() | 0;
-  let d = next() | 0;
+  let [a, b, c, d] = hashString(`${stream}\u0000${seed}`);
   const u32 = (): number => {
     const t = (((a + b) | 0) + d) | 0;
     d = (d + 1) | 0;

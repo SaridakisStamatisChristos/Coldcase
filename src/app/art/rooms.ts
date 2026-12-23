@@ -71,7 +71,10 @@ export function paintRoom(c: Ctx, setting: Setting, place: number, size: number)
     c.fillStyle = wall;
     c.fillRect(0, 0, ROOM, FLOOR_Y);
     c.save();
-    if (setting.id === 'train' || place % 3 === 0) {
+    if (setting.id === 'circus' && spec.window === 'none') {
+      // Tent canvas, gathered at the top.
+      flat(c, alpha('#fff0d0', 0.13), () => { for (let i = -5; i < 5; i++) poly(c, 400 + i * 60, 0, 430 + i * 60, 0, 440 + i * 118 + 16, FLOOR_Y, 400 + i * 118, FLOOR_Y)(); });
+    } else if (setting.id === 'train' || place % 3 === 0) {
       pen(c, alpha('#ffffff', 0.07), 14, () => { for (let x = 20; x < ROOM; x += 46) line(c, x, 0, x, 430)(); });
     } else if (place % 3 === 1) {
       flat(c, alpha('#ffffff', 0.08), () => { for (let y = 30; y < 420; y += 54) for (let x = (y / 54) % 2 < 1 ? 20 : 48; x < ROOM; x += 56) { c.moveTo(x, y - 9); c.lineTo(x + 6, y); c.lineTo(x, y + 9); c.lineTo(x - 6, y); c.closePath(); } });
@@ -81,7 +84,16 @@ export function paintRoom(c: Ctx, setting: Setting, place: number, size: number)
     c.restore();
     const xs = spec.window === 'arch' ? [215, 585] : spec.window === 'square' ? [250, 550] : [400];
     for (const x of xs) windowAt(c, spec.window, x, 205, spec.wall, setting.id);
-    if (spec.window === 'none') {
+    if (setting.id === 'circus' && spec.window === 'none') {
+      for (const [y, sag] of [[74, 60], [132, 74]] as const) {
+        const hang = (t: number): [number, number] => [30 + 740 * t, y + sag * 4 * t * (1 - t)];
+        pen(c, '#e8dcc0', 3, () => { for (let i = 0; i <= 24; i++) c.lineTo(...hang(i / 24)); });
+        for (let i = 0; i < 13; i++) {
+          const [x, top] = hang((i + 0.5) / 13);
+          sheet(c, ['#c8443c', '#e2b13c', '#4aa3b5', '#f1e4c6'][(i + y) % 4]!, poly(c, x - 17, top, x + 17, top, x, top + 34), 3);
+        }
+      }
+    } else if (spec.window === 'none') {
       sheet(c, light(spec.wall, 0.13), box(c, 130, 92, 540, 13, 3), 5);
       for (let i = 0; i < 6; i++) {
         const x = 170 + i * 92;

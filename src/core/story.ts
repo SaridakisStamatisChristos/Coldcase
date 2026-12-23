@@ -66,6 +66,42 @@ export const MOTIVES: readonly MotiveSpec[] = [
     said: (v) => `${v.first} bought things. That’s what ${v.first} did.`,
     why: (v, p) => `${v.first} had bought ${p.first}’s family home, only to pull it down.`,
   },
+  {
+    title: 'A page from a diary',
+    paper: (v, p) => `A torn page in ${v.first}’s hand: “${p.first} has no idea I know about the forged papers. I shall enjoy telling everyone at breakfast.”`,
+    said: (v) => `${v.first} liked secrets. Other people’s, mostly.`,
+    why: (v, p) => `${v.first} had found out that ${p.first} was living under forged papers, and meant to announce it at breakfast.`,
+  },
+  {
+    title: 'An insurance policy',
+    paper: (v, p) => `A life insurance policy on ${v.first} ${v.surname}. If ${v.first} dies this year, ${p.first} ${p.surname} is paid six thousand.`,
+    said: (v) => `${v.first} and I had an arrangement. It was all quite legal.`,
+    why: (v, p) => `${p.first} had insured ${v.first}’s life for six thousand and could not wait for nature.`,
+  },
+  {
+    title: 'A losing hand',
+    paper: (v, p) => `Five playing cards pinned to a note: “${p.first}, these were up ${v.first}’s sleeve the night you lost everything. A friend.”`,
+    said: (v) => `${v.first} always won at cards. Always. Think about that.`,
+    why: (v, p) => `${p.first} had lost a fortune to ${v.first} at cards, and had just learned that the game was rigged.`,
+  },
+  {
+    title: 'A doctor’s bill',
+    paper: (v, p) => `A bill for treating ${p.first}’s child, marked “refused, by order of ${v.first} ${v.surname}”. It is three winters old.`,
+    said: (v) => `${v.first} could have helped once. I don’t want to talk about it.`,
+    why: (v, p) => `Three winters ago ${v.first} refused to pay for a doctor, and ${p.first} never forgave ${him(v)}.`,
+  },
+  {
+    title: 'A letter from abroad',
+    paper: (v, p) => `“Dear ${p.first}, the man you went to prison for did not do it either. It was ${v.first}. It was always ${v.first}.” No signature.`,
+    said: (v) => `I knew ${v.first} a long time ago, in another place. We didn’t discuss it.`,
+    why: (v, p) => `${p.first} had served two years for a crime ${v.first} committed, and a letter had finally said so.`,
+  },
+  {
+    title: 'A ruined review',
+    paper: (v, p) => `A newspaper cutting about ${p.first} ${p.surname}, cruel from start to finish. The unnamed author’s notes are in ${v.first}’s writing.`,
+    said: (v) => `${v.first} was charming to my face. I’ve learned not to trust that.`,
+    why: (v, p) => `${v.first} had secretly written the article that ended ${p.first}’s career.`,
+  },
 ];
 
 export const NEUTRAL: readonly Pair[] = [
@@ -75,6 +111,14 @@ export const NEUTRAL: readonly Pair[] = [
   (v) => `Everyone had an opinion about ${v.first}. Mine was better than most.`,
   (v) => `${v.first} seemed worried this week. Kept looking over ${his(v)} shoulder.`,
   (v) => `${v.first} was kind to my dog. I judge people by that.`,
+  (v) => `${v.first} borrowed a book from me in spring. I’d like it back, if you find it.`,
+  (v) => `${v.first} asked me yesterday whether I believed in second chances. I said yes.`,
+  (v) => `I never heard ${v.first} laugh. I only just realised that.`,
+  (v) => `${v.first} tipped well and listened badly.`,
+  (v) => `We had one good conversation, ${v.first} and I. I keep going back to it.`,
+  (v) => `${v.first} always sat facing the door. I used to think that was funny.`,
+  (v) => `I thought ${v.first} would outlive us all, out of spite.`,
+  (v) => `${v.first} sent flowers when my mother died. Nobody else did.`,
 ];
 
 export interface SecretSpec {
@@ -106,6 +150,30 @@ export const SECRETS: readonly SecretSpec[] = [
     confess: (_, at) => `I was ${at}, learning to read. At my age. I’d rather be suspected than laughed at.`,
     moment: (p, at) => `${p.first} practises reading, in secret, ${at}.`,
   },
+  {
+    confess: (_, at) => `I was ${at}, writing to a newspaper about this place. It isn’t a kind letter. They’d all recognise themselves.`,
+    moment: (p, at) => `${p.first} writes an unkind letter to the newspaper ${at}.`,
+  },
+  {
+    confess: (_, at) => `I was ${at}, crying, if you must know. Today would have been our anniversary.`,
+    moment: (p, at) => `${p.first} remembers an anniversary, alone, ${at}.`,
+  },
+  {
+    confess: (_, at) => `I was ${at}, mending something I broke. I let someone else take the blame for it last week.`,
+    moment: (p, at) => `${p.first} mends something ${at}, before anyone learns who broke it.`,
+  },
+  {
+    confess: (_, at) => `I was ${at}, trying on clothes that aren’t mine. I wanted to feel like somebody else for an hour.`,
+    moment: (p, at) => `${p.first} tries on borrowed finery ${at}.`,
+  },
+  {
+    confess: (_, at) => `I was ${at}, looking for buried coins. I have a map. I paid too much for it.`,
+    moment: (p, at) => `${p.first} hunts for treasure ${at} with a worthless map.`,
+  },
+  {
+    confess: (_, at) => `I was ${at}, dancing. By myself. Badly. I would like that to stay between us.`,
+    moment: (p, at) => `${p.first} dances alone ${at}, where nobody can see.`,
+  },
 ];
 
 export const WOUNDS: Record<Wound, string> = {
@@ -121,4 +189,10 @@ export const EMPTY_LINES: readonly string[] = [
   'You look twice. Still nothing.',
   'An ordinary evening left ordinary traces here.',
   'A spider has the only alibi you believe so far.',
+  'If this thing saw anything, it isn’t talking.',
+  'You find a button. It is your own.',
+  'Somebody loved this once. Nobody hid anything in it.',
+  'It creaks, which is suspicious, but not evidence.',
+  'Cold to the touch. So is the trail, here.',
+  'You make a note, then cross it out.',
 ];

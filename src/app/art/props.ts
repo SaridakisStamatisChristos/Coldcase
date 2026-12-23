@@ -369,4 +369,71 @@ export const PROPS: Record<PropName, Prop> = {
     pen(c, 'rgba(255,255,255,0.55)', 3, () => { for (let y = -258; y < -112; y += 21) { c.moveTo(-54, y); c.quadraticCurveTo(0, y + 12, 54, y); } });
     glow(c, 0, -192, 240, '#ffeebc', 0.8);
   } },
+  trapeze: { spot: [0, -196], draw(c, t) {
+    pen(c, '#d9c08a', 4, () => { line(c, -34, -460, -34, -206)(); line(c, 34, -460, 34, -206)(); });
+    sheet(c, t.metal, box(c, -50, -210, 100, 10, 5), 5);
+    sheet(c, '#d7dbe6', () => { box(c, -84, -26, 168, 9, 3)(); box(c, -76, -20, 7, 20, 1)(); box(c, 69, -20, 7, 20, 1)(); }, 4);
+    pen(c, 'rgba(255,255,255,0.5)', 1.6, () => { for (let x = -72; x < 76; x += 16) line(c, x, -24, x + 10, -18)(); });
+  } },
+  stand: { spot: [0, -86], draw(c, t) {
+    const tub = (y: number, w: number, tall: number, a: string, b: string): void => {
+      sheet(c, a, poly(c, -w, y, w, y, w * 0.82, y - tall, -w * 0.82, y - tall), 5);
+      flat(c, b, () => { for (const x of [-0.6, -0.12, 0.36]) poly(c, w * x, y, w * (x + 0.24), y, w * (x + 0.24) * 0.82, y - tall, w * x * 0.82, y - tall)(); });
+      sheet(c, t.metal, box(c, -w * 0.88, y - tall - 6, w * 1.76, 9, 4), 2);
+    };
+    tub(0, 72, 44, '#c8372d', '#f1e6cc');
+    tub(-50, 48, 28, '#3f78b8', '#f1e6cc');
+  } },
+  hoop: { spot: [0, -28], draw(c, t) {
+    sheet(c, t.deep, () => { box(c, -5, -92, 10, 90, 2)(); box(c, -34, -8, 68, 9, 3)(); }, 4);
+    pen(c, '#5a2a1c', 13, disc(c, 0, -154, 58));
+    pen(c, '#ff8a2c', 8, disc(c, 0, -154, 58));
+    flat(c, '#ffd76a', () => { for (let i = 0; i < 14; i++) { const a = (i * TAU) / 14; const [x, y] = [58 * Math.cos(a), -154 + 58 * Math.sin(a)]; c.moveTo(x - 7, y + 4); c.quadraticCurveTo(x - 4, y - 14, x + 2, y - 24 - (i % 3) * 6); c.quadraticCurveTo(x + 7, y - 8, x + 7, y + 4); c.closePath(); } });
+    glow(c, 0, -154, 150, '#ff9a3c', 0.5);
+  } },
+  drum: { spot: [0, -128], draw(c, t) {
+    sheet(c, '#c8372d', disc(c, 0, -62, 60), 7);
+    sheet(c, '#f1e6cc', disc(c, 0, -62, 47), 3);
+    pen(c, t.metal, 4, () => { for (let i = 0; i < 10; i++) { const a = (i * TAU) / 10; line(c, 47 * Math.cos(a), -62 + 47 * Math.sin(a), 60 * Math.cos(a), -62 + 60 * Math.sin(a))(); } });
+    flat(c, '#c8372d', () => { for (let i = 0; i < 10; i++) { const a = (i * TAU) / 10 - TAU / 4; const r = i % 2 ? 10 : 24; c.lineTo(r * Math.cos(a), -62 + r * Math.sin(a)); } });
+    sheet(c, t.wood, () => { c.save(); c.translate(34, -120); c.rotate(-0.7); c.roundRect(-44, -4, 76, 7, 3); c.restore(); }, 3);
+  } },
+  cage: { spot: [40, -50], draw(c, t) {
+    sheet(c, dark(t.deep, 0.35), box(c, -108, -196, 216, 152, 3), 8);
+    // The lion is asleep.
+    sheet(c, '#d99a45', () => { c.ellipse(18, -72, 62, 27, 0, 0, TAU); }, 3);
+    sheet(c, '#8f5526', disc(c, -42, -82, 33), 3);
+    sheet(c, '#e6b05c', disc(c, -44, -78, 20), 2);
+    pen(c, '#3a2418', 2.6, () => { c.moveTo(-54, -80); c.quadraticCurveTo(-50, -76, -47, -80); c.moveTo(-41, -80); c.quadraticCurveTo(-37, -76, -34, -80); });
+    pen(c, t.metal, 5, () => { for (let x = -96; x <= 96; x += 24) line(c, x, -194, x, -46)(); });
+    sheet(c, '#c8372d', () => { box(c, -118, -214, 236, 22, 5)(); box(c, -118, -48, 236, 20, 5)(); }, 5);
+    for (const x of [-76, 76]) { sheet(c, '#e2b13c', disc(c, x, -20, 21), 4); pen(c, '#7a4a1c', 3.4, () => { for (let i = 0; i < 3; i++) { const a = (i * TAU) / 6; line(c, x - 17 * Math.cos(a), -20 - 17 * Math.sin(a), x + 17 * Math.cos(a), -20 + 17 * Math.sin(a))(); } }); }
+  } },
+  crystal: { spot: [58, -108], draw(c, t) {
+    sheet(c, '#5a3a8c', () => { c.moveTo(-88, -94); c.lineTo(88, -94); c.quadraticCurveTo(80, -40, 94, 0); c.lineTo(-94, 0); c.quadraticCurveTo(-80, -40, -88, -94); }, 7);
+    flat(c, '#e2c06a', () => { for (const [x, y] of [[-56, -54], [-12, -28], [34, -60], [62, -24], [-66, -16]] as const) disc(c, x, y, 4)(); });
+    sheet(c, t.metal, box(c, -26, -106, 52, 13, 5), 3);
+    glow(c, -2, -138, 130, '#a9c8ff', 0.7);
+    sheet(c, '#bcd6f2', disc(c, -2, -136, 34), 4);
+    flat(c, 'rgba(255,255,255,0.75)', disc(c, -14, -148, 9, 6));
+    pen(c, 'rgba(120,130,200,0.7)', 3, () => { c.moveTo(-22, -128); c.bezierCurveTo(-6, -146, 4, -114, 20, -134); });
+  } },
+  target: { spot: [0, -84], draw(c, t) {
+    sheet(c, t.wood, () => { box(c, -48, -84, 10, 84, 2)(); box(c, 38, -84, 10, 84, 2)(); }, 4);
+    sheet(c, '#f1e6cc', disc(c, 0, -160, 74), 8);
+    for (const [r, colour] of [[58, '#c8372d'], [42, '#f1e6cc'], [26, '#c8372d'], [10, '#f1e6cc']] as const) flat(c, colour, disc(c, 0, -160, r));
+    for (const [x, y, a] of [[18, -176, 0.5], [-30, -140, -0.4]] as const) { c.save(); c.translate(x, y); c.rotate(a); sheet(c, '#c9d3de', poly(c, -4, 0, 4, 0, 3, -20, -3, -20), 3); sheet(c, '#26305a', box(c, -5, -46, 10, 27, 4), 3); c.restore(); }
+  } },
+  horse: { spot: [0, -192], draw(c, t) {
+    sheet(c, t.metal, () => { box(c, -4, -430, 9, 424, 3)(); disc(c, 0, -6, 34, 8)(); }, 4);
+    sheet(c, '#f4eee2', () => {
+      c.moveTo(-62, -118); c.bezierCurveTo(-40, -150, 14, -132, 30, -156); c.bezierCurveTo(34, -190, 50, -204, 64, -200);
+      c.lineTo(86, -172); c.lineTo(76, -160); c.lineTo(60, -166); c.bezierCurveTo(60, -136, 56, -112, 44, -100);
+      c.lineTo(66, -62); c.lineTo(56, -56); c.lineTo(28, -88); c.lineTo(-30, -88); c.lineTo(-50, -48); c.lineTo(-62, -52); c.lineTo(-54, -92); c.closePath();
+    }, 7);
+    sheet(c, '#d98a3c', () => { c.moveTo(-62, -118); c.bezierCurveTo(-92, -108, -84, -76, -98, -62); c.bezierCurveTo(-70, -62, -66, -92, -56, -104); c.closePath(); c.moveTo(56, -204); c.bezierCurveTo(34, -200, 24, -170, 22, -148); c.bezierCurveTo(38, -156, 40, -180, 60, -194); c.closePath(); }, 3);
+    sheet(c, '#c8372d', () => { c.moveTo(-22, -134); c.lineTo(18, -138); c.lineTo(14, -104); c.lineTo(-18, -102); c.closePath(); }, 3);
+    flat(c, '#26305a', disc(c, 66, -184, 3.4));
+    sheet(c, t.metal, box(c, -4, -160, 9, 60, 3), 2);
+  } },
 };

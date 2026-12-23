@@ -28,6 +28,7 @@ const AIR: Record<Weather, readonly [type: BiquadFilterType, hz: number, q: numb
   snow: ['bandpass', 340, 0.7, 0.16],
   mist: ['lowpass', 420, 0.6, 0.17],
   dust: ['bandpass', 210, 0.9, 0.08],
+  sparks: ['bandpass', 520, 0.5, 0.07],
 };
 
 export function startAir(ctx: AnyContext, to: AudioNode, weather: Weather, at: number): AudioBufferSourceNode {

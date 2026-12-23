@@ -13,7 +13,7 @@ import {
 } from './model';
 import { createRng, normalizeSeed, type Rng } from './rng';
 import { SETTINGS, settingById, type Setting } from './settings';
-import { caughtLine, claimLine, say } from './speech';
+import { caughtLine, claimLine, martyrLine, say } from './speech';
 import { counts, examine, frame, reachable, solve, type World } from './solver';
 import { MOTIVES, NEUTRAL, SECRETS, WOUNDS } from './story';
 
@@ -21,6 +21,10 @@ const LAST = SLOTS - 1;
 /** "a pipe", "an enamel pillbox". */
 const a = (thing: string, capital = false): string =>
   `${capital ? 'A' : 'a'}${/^[aeiou]/i.test(thing) ? 'n' : ''} ${thing}`;
+/** What a killer, or someone who loves them, does to mislead. */
+const DECEPTIONS: readonly Twist[] = [
+  'moved', 'framed', 'clock', 'lover', 'coat', 'hidden', 'voice', 'forged', 'decoy', 'martyr', 'robbery',
+];
 /** Free statements one person may make about others. */
 const TALK_LIMIT = 4;
 
@@ -35,7 +39,7 @@ export const worldOf = (c: Pick<Case, 'people' | 'bonds' | 'victim' | 'bodyAt' |
 export function makeCase(settingId: string, rawSeed: string): Case {
   const setting = settingById(settingId) ?? SETTINGS[0]!;
   const seed = normalizeSeed(rawSeed) || 'cold case';
-  for (let attempt = 0; attempt < 500; attempt++) {
+  for (let attempt = 0; attempt < 3000; attempt++) {
     const made = attemptCase(createRng(`${setting.id}/${seed}`, `evening ${attempt}`), setting, seed);
     if (made) return made;
   }
@@ -66,10 +70,8 @@ function attemptCase(rng: Rng, setting: Setting, seed: string): Case | null {
   const liarTwist = rng.weighted<Twist>([['secret', 3], ['affair', 3], ['fled', 3]]);
   twists.add(liarTwist);
   const partner = people.find((p) => p.id !== victim && bondOf(p.id, killer));
-  const tricks = shuffle(rng, ['moved', 'framed', 'clock', 'lover', 'coat', 'hidden'] as Twist[]).filter(
-    (t) => t !== 'lover' || partner !== undefined,
-  );
-  const wanted = 1 + rng.int(3);
+  const tricks = shuffle(rng, DECEPTIONS).filter((t) => t !== 'lover' || partner !== undefined);
+  const wanted = 1 + rng.int(4);
   for (const t of tricks.slice(0, wanted)) twists.add(t);
   if (rng.chance(22)) twists.add('target');
 
@@ -244,7 +246,7 @@ function attemptCase(rng: Rng, setting: Setting, seed: string): Case | null {
     const clue: Clue = {
       id: `p${clues.length}`,
       at: { kind: 'person', person: by, topic },
-      title: `${people[by]!.first} on ${kind === 'there' || kind === 'gone' ? `the ${setting.weapons[weapon]!.name}` : fact.kind === 'alive' ? v.first : people[(fact as { who: number }).who]!.first}`,
+      title: `${people[by]!.first} on ${kind === 'voice' ? `a call from ${v.first}` : kind === 'there' || kind === 'gone' ? `the ${setting.weapons[weapon]!.name}` : fact.kind === 'alive' ? v.first : people[(fact as { who: number }).who]!.first}`,
       text: say(lines.get(by) ?? lines.set(by, rng.int(3)).get(by)!, kind, people[by]!, {
         ...range, at: atPlace(place), weapon: setting.weapons[weapon]!.name, victim: v.first,
       }),
@@ -565,6 +567,78 @@ function attemptCase(rng: Rng, setting: Setting, seed: string): Case | null {
     })) return null;
   }
 
+  // Tricks the killer has to be somewhere to play. [slot, place, words for the replay]
+  const errands: [number, number, string][] = [];
+  /** A place the killer passed through, between two times, where an innocent person lives. */
+  const visit = (from: number, to: number): { t: number; place: number; owner: Person } | null => {
+    const stops = shuffle(rng, Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i));
+    for (const t of stops) {
+      const place = where[killer]![t]!;
+      if ([scene, bodyAt, kept].includes(place) || anchors[place]!.length < 2) continue;
+      const owner = people.find((p) => p.station === place && others.includes(p.id) && !bondOf(p.id, killer));
+      if (owner) return { t, place, owner };
+    }
+    return null;
+  };
+  if (twists.has('forged')) {
+    const stop = visit(0, tookAt - 1);
+    if (!stop) return null;
+    const staged = `${k.first} forged ${v.first}’s hand and left the letter ${atPlace(stop.place)}, so that ${stop.owner.first} would look guilty.`;
+    put(stop.place, {
+      title: `A letter to ${stop.owner.first}`,
+      icon: 'letter',
+      text: `“${stop.owner.first}, meet me ${atPlace(scene)} at ${clock(coronerFrom)}. Come alone, and burn this. ${v.first}.” The signature is careful. A little too careful.`,
+      fact: { kind: 'note' },
+      staged,
+    });
+    errands.push([stop.t, stop.place, staged]);
+  }
+  if (twists.has('robbery')) {
+    const stop = visit(movedAt + 1, LAST);
+    if (!stop) return null;
+    const staged = `${k.first} emptied ${v.first}’s wallet and hid it ${atPlace(stop.place)}, to make it look like a robbery by ${stop.owner.first}.`;
+    put(stop.place, {
+      title: 'An empty wallet',
+      icon: 'wallet',
+      text: `${v.first}’s wallet, emptied and pushed behind ${stop.owner.first}’s things. The coins are gone. The gold ring in the side pocket is not.`,
+      fact: { kind: 'note' },
+      staged,
+    });
+    errands.push([stop.t, stop.place, staged]);
+  }
+  if (twists.has('decoy')) {
+    const fakes = setting.weapons.map((_, i) => i).filter((i) => setting.weapons[i]!.wound !== spec.wound && setting.weapons[i]!.home !== bodyAt);
+    const fake = rng.pick(fakes);
+    const thing = setting.weapons[fake]!;
+    const staged = `${k.first} laid the ${thing.name} beside the body to hide what was really used.`;
+    if (!put(bodyAt, {
+      title: `The ${thing.name}`,
+      icon: thing.icon,
+      text: `The ${thing.name}, right beside the body, with a red smear on it. It could hardly be easier to find.`,
+      fact: { kind: 'decoy', weapon: fake },
+      staged,
+    })) return null;
+    errands.push([movedAt, bodyAt, staged]);
+  }
+  if (twists.has('voice')) {
+    const calls = Array.from({ length: SLOTS }, (_, t) => t).filter((t) => t > Math.max(coronerTo, hidAt) && t < LAST);
+    const w = shuffle(rng, others).find((p) => (talk.get(p) ?? 0) < TALK_LIMIT);
+    const t = calls[rng.int(Math.max(1, calls.length))];
+    if (t === undefined || w === undefined) return null;
+    const staged = `${k.first} telephoned ${people[w]!.first} and imitated ${v.first}’s voice, so that ${v.first} would seem to be alive.`;
+    tell(w, 'seen', 'voice', { kind: 'voice', slot: t, by: w }, { place: where[w]![t]!, from: t, to: t }, staged);
+    errands.push([t, where[killer]![t]!, staged]);
+  }
+  let martyr: { who: number; for: number } | null = null;
+  if (twists.has('martyr')) {
+    const pair = shuffle(rng, bonds.filter((b) => !b.secret)).find(
+      (b) => (others.includes(b.a) && b.b !== victim) || (others.includes(b.b) && b.a !== victim),
+    );
+    if (!pair) return null;
+    martyr = others.includes(pair.a) && pair.b !== victim ? { who: pair.a, for: pair.b } : { who: pair.b, for: pair.a };
+    if (twists.has('lover') && partner?.id === martyr.who) return null;
+  }
+
   // One honest glimpse that breaks the killer's own story.
   {
     const spots = [[tookAt, kept], [hidAt, hidIn]] as const;
@@ -652,7 +726,8 @@ function attemptCase(rng: Rng, setting: Setting, seed: string): Case | null {
     const text = near
       ? `I am ${bondPhrase(near, p.id, people).replace(` ${fullName(v)}`, ` ${v.first}`)}. I was. I don’t know how to say it yet.`
       : m ? m.spec.said(v, p) : rng.pick(NEUTRAL)(v, p);
-    claims.push({ id: `v${p.id}`, at: { kind: 'person', person: p.id, topic: 'victim' }, title: `${p.first} on ${v.first}`, text, icon: 'speech', fact: { kind: 'note' } });
+    const confessed = martyr?.who === p.id ? martyrLine(p, fullName(v)) : null;
+    claims.push({ ...(confessed ? { staged: `${p.first} lied. ${p.first} believed ${people[martyr!.for]!.first} had done it.` } : {}), id: `v${p.id}`, at: { kind: 'person', person: p.id, topic: 'victim' }, title: confessed ? `${p.first} confesses` : `${p.first} on ${v.first}`, text: confessed ?? text, icon: 'speech', fact: { kind: 'note' } });
   }
 
   // ---- The verdict on the case itself
@@ -665,7 +740,7 @@ function attemptCase(rng: Rng, setting: Setting, seed: string): Case | null {
   const finder = others.find((p) => p !== target)!;
   const all_ = [...claims, ...clues];
   const moments = tellMoments();
-  const deceptions = [...twists].filter((t) => ['moved', 'framed', 'clock', 'lover', 'coat', 'hidden'].includes(t)).length;
+  const deceptions = [...twists].filter((t) => DECEPTIONS.includes(t)).length;
   const motive = specs[0]!.why(people[target]!, k) + (target === victim ? '' : ` But in the dark ${v.first} was wearing ${people[target]!.first}’s coat, and ${k.first} killed the wrong person.`);
   return {
     seed, setting, people, bonds, victim, bodyAt, finder, liars, forgetful,
@@ -701,6 +776,7 @@ function attemptCase(rng: Rng, setting: Setting, seed: string): Case | null {
       const place = c.at.kind === 'room' ? c.at.place : scene;
       add('stage', place === scene ? slot : movedAt, place, [killer], c.staged!);
     }
+    for (const [t, place, text] of errands) add('stage', t, place, [killer], text);
     add('hide', hidAt, hidIn, [killer], `${k.first} hides the ${spec.name} ${atPlace(hidIn)}.`);
     const order: Moment['kind'][] = ['secret', 'last', 'take', 'murder', 'move', 'stage', 'hide', 'fled'];
     return out.sort((a, b) => a.slot - b.slot || order.indexOf(a.kind) - order.indexOf(b.kind));

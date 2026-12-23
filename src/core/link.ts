@@ -1,8 +1,8 @@
-/** `#1.village.quiet-heron-412` is a whole case. The 1 is the format version. */
+/** `#2.village.quiet-heron-412` is a whole case. The 2 is the format version. */
 import { SETTINGS } from './settings';
 import { normalizeSeed } from './rng';
 
-export const LINK_VERSION = '1';
+export const LINK_VERSION = '2';
 
 export type Opened =
   | { ok: true; setting: string; seed: string }

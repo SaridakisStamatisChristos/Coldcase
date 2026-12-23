@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { makeCase, worldOf } from '../src/core/generate';
-import { SLOTS, type Case, type Clue } from '../src/core/model';
+import { SLOTS, TWISTS, type Case, type Clue } from '../src/core/model';
 import { SETTINGS } from '../src/core/settings';
 import { contradicts, reachable, solve } from '../src/core/solver';
 import { explain } from '../src/core/explain';
 
-const PER_SETTING = 120;
+const PER_SETTING = 140;
 const cases: Case[] = SETTINGS.flatMap((s) => Array.from({ length: PER_SETTING }, (_, i) => makeCase(s.id, `test ${i}`)));
 const every = (check: (c: Case, name: string) => void): void => {
   for (const c of cases) check(c, `${c.setting.id}/${c.seed}`);
@@ -153,6 +153,38 @@ describe('it is fair to the player', () => {
     every((c) => count[c.truth.killer]!++);
     // 11 degrees of freedom; 31.3 is the 99.9th percentile.
     expect(count.reduce((sum, n) => sum + (n - cases.length / 12) ** 2 / (cases.length / 12), 0)).toBeLessThan(31.3);
+  });
+});
+
+describe('the tricks', () => {
+  const staged = (c: Case, kind: string): Clue[] => c.clues.filter((x) => x.staged && x.fact.kind === kind);
+  it('all turn up, and each one really is a trick', () => {
+    const seen = new Set<string>();
+    every((c, name) => {
+      for (const t of c.twists) seen.add(t);
+      const { killer, slot, weapon, where } = c.truth;
+      if (c.twists.includes('decoy')) {
+        const f = staged(c, 'decoy')[0]!.fact;
+        const [fake, real] = [c.setting.weapons[f.kind === 'decoy' ? f.weapon : -1]!, c.setting.weapons[weapon]!];
+        // The coroner's note tells a careful player which one it cannot be.
+        expect(fake.wound, name).not.toBe(real.wound);
+      }
+      if (c.twists.includes('voice')) {
+        const f = staged(c, 'voice')[0]!.fact;
+        const w = c.clues.flatMap((x) => (x.fact.kind === 'window' ? [x.fact.to] : []))[0]!;
+        // The body had already gone cold when the telephone rang.
+        expect(f.kind === 'voice' && f.slot > slot && f.slot > w, name).toBe(true);
+        expect(f.kind === 'voice' && f.by, name).not.toBe(killer);
+      }
+      if (c.twists.includes('martyr')) {
+        const x = c.clues.find((y) => y.staged && y.at.kind === 'person' && y.at.topic === 'victim')!;
+        const who = x.at.kind === 'person' ? x.at.person : -1;
+        expect(who, name).not.toBe(killer);
+        expect(c.bonds.some((b) => !b.secret && (b.a === who || b.b === who)), name).toBe(true);
+      }
+      for (const m of c.truth.moments) if (m.kind === 'stage') expect(where[killer]![m.slot], `${name} ${m.text}`).toBe(m.place);
+    });
+    expect([...seen].sort()).toEqual([...TWISTS].sort());
   });
 });
 
