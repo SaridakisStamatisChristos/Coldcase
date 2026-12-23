@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Coldcase</title>
+    <meta name="description" content="Every link is a murder that really happened. Search the rooms, catch the lies and name the one person who could have done it." />
+    <meta property="og:title" content="Coldcase" />
+    <meta property="og:description" content="Every link is a murder that really happened. Work out who did it." />
+    <meta name="theme-color" content="#111a3d" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111a3d'/%3E%3Ccircle cx='14' cy='13' r='7.5' fill='%23ffd789' stroke='%23e3e9f1' stroke-width='3'/%3E%3Cpath d='M20 19l7 8' stroke='%23c8372d' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <script type="module" src="/src/app/main.ts"></script>
+  </head>
+  <body>
+    <header id="bar" hidden>
+      <button id="menu" type="button"><span id="case-name"></span><small>Case file and hints</small></button>
+      <button id="accuse" type="button">Accuse</button>
+    </header>
+    <main id="view"></main>
+    <nav id="tabs" aria-label="Case" hidden></nav>
+    <dialog id="sheet"></dialog>
+    <p id="notice" role="status"></p>
+    <noscript>Coldcase needs JavaScript to rebuild the evening.</noscript>
+  </body>
+</html>
